@@ -1,0 +1,10 @@
+--- a/kunlun_module/kunlun/kl1/xpu_drv.h
++++ b/kunlun_module/kunlun/kl1/xpu_drv.h
+@@ -738,6 +738,7 @@
+ int  kl1_dma_peer_to_peer(struct xpu_pd *src_xpd, struct xpu_pd *dst_xpd, u64 dst, u64 src,
+                           u64 sz, u64 *cycles);
+ extern int kl1_p2p_stub;
++extern int kl1_p2p_direct;
+ extern int kl1_dma_direct;
+ extern int kl1_bounce_pipe; /* S6/S9: pageable bounce pipeline (0=serial) */
+ /* S9 D2H bounce style: 1=single-issue, 2=S6 dual-concurrent */

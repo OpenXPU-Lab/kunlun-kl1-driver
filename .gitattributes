@@ -1,0 +1,7 @@
+# Normalize line endings in the repository to LF (all platforms).
+* text=auto eol=lf
+*.safetensors binary
+*.bin binary
+*.so binary
+*.npy binary
+*.npy.gz binary

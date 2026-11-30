@@ -1,0 +1,18 @@
+--- a/kunlun_module/kunlun/kl_main.c
++++ b/kunlun_module/kunlun/kl_main.c
+@@ -674,6 +674,15 @@
+ module_param(kl1_p2p_stub, int, 0644);
+ MODULE_PARM_DESC(kl1_p2p_stub, "KL1 P2P stub mode (1=instant success, debug only)");
+ 
++/*
++ * S10 (2026-11-29): optional direct SSE-DMA P2P path.
++ * 1 = try direct device-to-device copy first (no host bounce), fallback to
++ *     the existing coherent-staging path on any failure; 0 = staging only.
++ */
++int kl1_p2p_direct = 0;
++module_param(kl1_p2p_direct, int, 0644);
++MODULE_PARM_DESC(kl1_p2p_direct, "KL1 P2P direct SSE-DMA (1=try direct, fallback staging)");
++
+ int kl1_dma_direct = 1;
+ module_param(kl1_dma_direct, int, 0644);
+ MODULE_PARM_DESC(kl1_dma_direct, "KL1 direct EDMA for xpu_host_alloc (S4, 1=on, 0=bounce)");

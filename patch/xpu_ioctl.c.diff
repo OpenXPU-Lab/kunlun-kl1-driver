@@ -1,0 +1,41 @@
+--- a/kunlun_module/kunlun/kl1/xpu_ioctl.c
++++ b/kunlun_module/kunlun/kl1/xpu_ioctl.c
+@@ -1242,6 +1242,10 @@
+     int                         src_devid, dst_devid;
+     u64                         cycles = 0;
+     int                         ret;
++    /* S10 P2P direct */
++    u64                         direct_dst = 0;
++    u64                         direct_cycles = 0;
++    int                         direct_ret = 0;
+ 
+     if (copy_from_user(&args, argp, sizeof(args)))
+         return -EFAULT;
+@@ -1286,6 +1290,27 @@
+         return 0;
+     }
+ 
++    /* S10 P2P direct: try the SSE-DMA engine path first (no host bounce).
++     * dst address is PD-relative plus the destination PD's rbase offset
++     * (see dma_device_to_device_p2p comment in xpu_dma.c). */
++    if (kl1_p2p_direct && (args.size > 0) && ((args.size & 0xfff) == 0)) {
++        /* 设备地址空间已包含 PD 偏移（PD0 base 0x200000000 / PD1 base 0x600000000），
++         * 不能再加 rbase，否则双重偏移。 */
++        direct_dst = args.dest;
++        direct_ret = dma_device_to_device_p2p(xpd, direct_dst, args.src,
++                                              args.size, &direct_cycles);
++        if (direct_ret == 0) {
++            LOGI("[xpu_%d] P2P direct ok src=0x%llx dst=0x%llx sz=0x%llx cycles=%llu\n",
++                 xpd->devfile_id, args.src, direct_dst, args.size, direct_cycles);
++            args.time_ns = direct_cycles;
++            if (copy_to_user(argp, &args, sizeof(args)))
++                return -EFAULT;
++            return 0;
++        }
++        LOGW("[xpu_%d] P2P direct failed rc=%d sz=0x%llx, fallback staging\n",
++             xpd->devfile_id, direct_ret, args.size);
++    }
++
+     /* EDMA uses PD-relative device addresses (same as H2D/D2H ioctl paths). */
+     ret = kl1_dma_peer_to_peer(xpd, dst_xpd, args.dest, args.src, args.size, &cycles);
+     LOGL2("[xpu_%d] P2P ioctl done ret=%d cycles=%llu\n", xpd->devfile_id, ret, cycles);
