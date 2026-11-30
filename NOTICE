@@ -1,0 +1,15 @@
+kunlun-kl1-driver NOTICE
+======================
+
+Our parts (patch/, scripts/, documentation): MIT License, Copyright (c) 2026
+OpenXPU-Lab contributors (see LICENSE).
+
+Vendor driver:
+- The patches target the vendor Kunlun K200 driver source (kunlun 4.33.0). The vendor
+  driver source and binaries are NOT redistributed in this repository. Users must obtain
+  the vendor source package legally and comply with its terms.
+- Patch context lines are excerpts of the vendor source required for `patch -p1` to
+  apply; they are not a redistribution of the complete driver and remain subject to the
+  vendor's terms.
+- Vendor copyright notices in the vendor source are retained there and are not
+  re-licensed by this repository.

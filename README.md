@@ -47,6 +47,8 @@ sudo ./scripts/install.sh /path/to/vendor-driver-src/kunlun_module/kunlun.ko
 # Enable P2P direct (explicit opt-in; never default)
 echo 1 > /sys/module/kunlun/parameters/kl1_p2p_direct
 cat /sys/module/kunlun/parameters/kl1_p2p_direct     # expect 1
+# Direct path is only attempted for transfer lengths that are a multiple of 4 KiB;
+# other lengths use staging (see Known limitations / Measured performance).
 
 # Roll back to the default staging path
 echo 0 > /sys/module/kunlun/parameters/kl1_p2p_direct
@@ -57,12 +59,18 @@ sudo insmod /path/to/kunlun.ko.orig   # original module, sha256 2d89c361…
 
 Notes: after a driver reload the device can report a false-healthy state (health check passes but kernels time out) → full reboot required; stop processes holding the device before unload/load.
 
-## Measured performance
+## Measured performance (historical acceptance; re-measure with 4 KiB-multiple transfers)
+
+Test conditions: K200 KL1 single card, dual-PD; P2P direct path enabled with
+`kl1_p2p_direct=1`; **transfer length a multiple of 4 KiB**; comparison against the default
+staging path; module build `8bf1673a…`; measurement from the historical acceptance runs.
+Other lengths and 2 KiB-aligned addresses fall back to staging, so staging results must not be
+used to judge direct bandwidth.
 
 | Metric | P2P direct | staging (default) |
 |---|---:|---:|
-| Read bandwidth | **84.18 GB/s** | 3.18 GB/s |
-| Write bandwidth | 41.52 GB/s | — |
+| Read bandwidth (4 KiB-multiple transfers) | **84.18 GB/s** (historical) | 3.18 GB/s (historical) |
+| Write bandwidth (4 KiB-multiple transfers) | 41.52 GB/s (historical) | — |
 | Module SHA-256 | `8bf1673a…` | original `2d89c361…` |
 
 Benefits apply to multi-PD/multi-card communication (TP, chained fusion). Single-card single-PD workloads are unaffected. The vLLM delivery keeps `kl1_p2p_direct=0` by default.
@@ -97,7 +105,7 @@ maintenance window and restored afterwards:
 
 - **Driver body**: vendor Kunlun K200 driver (kunlun 4.33.0) with no explicit LICENSE (some files carry MIT tags). This repository does **not** redistribute vendor sources.
 - **Community reference**: `mobius/kunlun_k200`; patches/new code retain their upstream copyright notices.
-- **Our parts** (`patch/`, `scripts/`, docs): **MIT** (`LICENSE`); this does not re-license vendor code. Users must legally obtain the vendor driver source package and comply with its terms.
+- **Our parts** (`patch/`, `scripts/`, docs): **MIT** (`LICENSE`); this does not re-license vendor code. See `NOTICE` for the vendor-source disclaimer. Users must legally obtain the vendor driver source package and comply with its terms.
 - Vendor XRE/XDNN/XTDK binaries are not included.
 
 ## Contributing / Organization
