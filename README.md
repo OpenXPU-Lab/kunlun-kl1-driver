@@ -3,7 +3,7 @@
 **Linux driver patches for Kunlun KL1, with opt-in on-card SSE-DMA between physical domains.**
 [中文](#中文)
 
-[OpenXPU-Lab](https://github.com/OpenXPU-Lab) · [K2RT status](https://github.com/OpenXPU-Lab/.github/blob/main/research/k2rt-status.md) · [KL1 driver](https://github.com/OpenXPU-Lab/kunlun-kl1-driver) · [llama.cpp adapter](https://github.com/OpenXPU-Lab/llama.cpp-k200) · [vLLM adapter](https://github.com/OpenXPU-Lab/vllm-k200)
+[OpenXPU-Lab](https://github.com/OpenXPU-Lab) · [K2RT](https://github.com/OpenXPU-Lab/K2RT) · [Research status / 研究状态](https://github.com/OpenXPU-Lab/.github/blob/main/research/k2rt-status.md) · [KL1 driver](https://github.com/OpenXPU-Lab/kunlun-kl1-driver) · [llama.cpp adapter](https://github.com/OpenXPU-Lab/llama.cpp-k200) · [vLLM adapter](https://github.com/OpenXPU-Lab/vllm-k200)
 
 ## Role and maintenance
 
