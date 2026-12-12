@@ -29,6 +29,8 @@ For an authorized maintenance window, check device sessions and retain a recover
 
 **Archived same-card measurement.** For 8 MiB per call on the tested Gen2 ×8 platform, direct measured 15.95 and 13.34 GB/s in the two directions, versus about 2.9 GB/s with staging. Each condition has one API-wall observation with verified placement and guards. The organization [research status](https://github.com/OpenXPU-Lab/.github/blob/main/research/k2rt-status.md) tracks separate interconnect and L3 experiments. [Individual samples](evidence/peer-20261212.csv)
 
+**Separate fabric research.** A later three-round experiment at 128 MiB per direction measured median HBM-to-HBM payload rates of 62.85 GB/s PD0→PD1, 80.69 GB/s PD1→PD0, and 107.53 GB/s aggregate duplex. It verified completion and both guards. Smaller HBM/L3 and L3/L3 samples established the tested paths under separate conditions. These observations are tracked independently of the released 8 MiB comparison and its default-off driver mode. [Fabric data and boundaries](https://github.com/OpenXPU-Lab/.github/blob/main/research/k2rt-status.md#december-12-interconnect-observations)
+
 ## Licensing
 
 Project patches, scripts and docs carry the [MIT License](LICENSE). [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) identify the file-level terms for patch context. Obtain the compatible driver base and SDK separately.
