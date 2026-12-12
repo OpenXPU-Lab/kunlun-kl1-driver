@@ -1,0 +1,5 @@
+case,physical_cards,bytes,path,source_pd,destination_pd,api_latency_ms,effective_GB_per_s,path_and_data_verified
+20261212-peer01,1,8388608,sse-direct,0,1,0.526034,15.947,true
+20261212-peer01,1,8388608,edma-staging,0,1,2.901681,2.891,true
+20261212-peer01,1,8388608,sse-direct,1,0,0.628834,13.340,true
+20261212-peer01,1,8388608,edma-staging,1,0,2.915630,2.877,true

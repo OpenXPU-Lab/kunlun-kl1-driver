@@ -13,3 +13,5 @@ Vendor driver:
   vendor's terms.
 - Vendor copyright notices in the vendor source are retained there and are not
   re-licensed by this repository.
+- THIRD_PARTY_NOTICES.md reproduces the copyright and MIT permission notice
+  for the three source files represented by patch context.
