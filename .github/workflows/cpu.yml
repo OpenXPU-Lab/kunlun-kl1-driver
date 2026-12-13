@@ -18,6 +18,8 @@ jobs:
           persist-credentials: false
       - name: Replay public Direct-only pilot
         run: python3 -B scripts/replay_sse15.py evidence/sse15-pilot.json
+      - name: Replay strict SSE tail receipts and negative controls
+        run: python3 -IB scripts/replay_flow16_tail.py evidence/flow16-tail.json --self-test
       - name: Run Flow16 receipt checks with CPU threads
         run: |
           c_test="$(mktemp)"

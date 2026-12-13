@@ -33,3 +33,24 @@ python3 -B scripts/check_flow16_private.py "$AUTHORIZED_STOCK_ARCHIVE"
 ```
 
 This additional CPU fixture tests the exact generated ioctl and lock wrapper against a device-memory double. It verifies legacy staging, strict refusal of invalid routes, failure propagation, result delivery errors and the held-engine state.
+
+## Strict Direct tail-latency crossover
+
+One KL1 K200 ran 48 Direct-only cases in two counterbalanced blocks, holding the same strict module and SDK for both polling modes. The 432 rounds completed 576 peer copies, 2,304 guarded source/destination captures and verified stock restoration. The table reports the host API interval from the earliest peer-call entry to the latest return in each round. Each cell includes all 32 warm samples for that shape and polling mode. The first round of each case is included in completion and guard checks and excluded from the predeclared warm timing statistic.
+
+| Bytes per direction | Source direction | Normal polling p50 / p95 / max, µs | Short polling p50 / p95 / max, µs |
+| ---: | --- | ---: | ---: |
+| 64 KiB | PD0 → PD1 | 661.60 / 1011.23 / 1020.06 | 6.07 / 7.11 / 7.17 |
+| 64 KiB | PD1 → PD0 | 816.76 / 1036.40 / 1042.52 | 5.95 / 7.35 / 7.54 |
+| 64 KiB | Duplex | 728.36 / 996.00 / 1076.43 | 41.74 / 88.77 / 88.94 |
+| 128 KiB | PD0 → PD1 | 625.81 / 1016.40 / 1034.06 | 7.03 / 7.38 / 7.40 |
+| 128 KiB | PD1 → PD0 | 664.65 / 1015.53 / 1042.30 | 7.06 / 7.34 / 12.07 |
+| 128 KiB | Duplex | 570.63 / 1026.56 / 1044.84 | 34.37 / 63.87 / 90.74 |
+
+Short polling lowered the API median in all 24 adjacent pairs. The separate dispatch-to-verification median remained around 55 ms in both arms. The two host API intervals overlapped in 32/32 normal rounds at each duplex size and in 8/32 and 7/32 short-poll rounds respectively. These intervals measure host-call concurrency. Per-engine receipts and guarded data verify both directions, while device execution overlap would require a device-side timing source. This comparison covers one packet per direction at 64 and 128 KiB.
+
+The offline replay checks the complete transaction and both engine sequences. The private review used the raw owner and extent tuples to recompute all receipt fingerprints, and regenerated every payload and guard capture hash independently from the fixture. The public archive preserves relative API timestamps, expected and observed receipt words, and the capture-set digests. [Tail-latency evidence](evidence/flow16-tail.json)
+
+```sh
+python3 -IB scripts/replay_flow16_tail.py evidence/flow16-tail.json --self-test
+```
