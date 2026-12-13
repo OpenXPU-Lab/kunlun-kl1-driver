@@ -1,0 +1,32 @@
+name: Driver source checks and public replay
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-cpu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Replay public Direct-only pilot
+        run: python3 -B scripts/replay_sse15.py evidence/sse15-pilot.json
+      - name: Run Flow16 receipt checks with CPU threads
+        run: |
+          c_test="$(mktemp)"
+          trap 'rm -f -- "$c_test"' EXIT
+          cc -std=c11 -Wall -Wextra -Werror -O2 -pthread scripts/test_flow16_receipt.c -o "$c_test"
+          "$c_test"
+      - name: Check local source-generator entry points
+        run: |
+          python3 -B scripts/prepare_sse14.py --help
+          python3 -B scripts/check_sse14.py --help
+          python3 -B scripts/prepare_flow16.py --help
+          python3 -B scripts/check_flow16_private.py --help

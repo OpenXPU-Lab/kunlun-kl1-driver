@@ -19,6 +19,8 @@ The input is a compatible **KL1 4.33.0-derived driver tree** with the S-series s
 
 The [bounded Direct SSE experiment](SSE14.md) provides an optional, source-pinned implementation, an offline CPU check, and a separate Direct-only crossover dataset. The base build and install commands below continue to use the three released patches.
 
+[Flow16](FLOW16.md) adds an opt-in strict completion and batch-receipt contract for the graph provider.
+
 In a clean copy of the authorized base source, run the patch check and module build.
 
 ```bash
