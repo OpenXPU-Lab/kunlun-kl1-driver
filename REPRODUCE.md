@@ -1,6 +1,10 @@
-# Reproduce the KL1 driver patch and same-card peer copy
+# Reproduce same-card KL1 peer copies
 
-The source baseline requires a KL1 4.33.0-derived tree with the earlier S4/S6/S9 staging and pinned-DMA interfaces. The patch context names those interfaces. Check all hunks against a clean copy before applying them. Check [NOTICE](NOTICE) for the scope of the file-level grants, and obtain the base tree and XRE through an authorized source.
+Use this protocol to identify the route a copy took, check its contents and time the API call. For the module build, installation and recovery, follow the [installation guide](docs/install.md).
+
+## Source baseline
+
+The released patches target a KL1 4.33.0-derived tree with S4/S6/S9 staging and pinned-DMA interfaces. Obtain the base tree and XRE through an authorized source and check [NOTICE](NOTICE) for the file-level grants.
 
 The following input bytes passed an offline `git apply --check` against the three released patches. A different source tree requires its own dry run and build.
 
@@ -10,28 +14,15 @@ The following input bytes passed an offline `git apply --check` against the thre
 | `kunlun_module/kunlun/kl1/xpu_drv.h` | `e9e0a60b4b09ebd0a63a287ae7706c1e4df0c543451cc3c40b4453cbd7db7160` |
 | `kunlun_module/kunlun/kl1/xpu_ioctl.c` | `a9a90f95a6a3db77b5b35643b319126c0ade58749d6cdef9b9b81e7366798404` |
 
-## Build without changing the loaded module
-
-Use an x86-64 Linux build environment. The archived build used Ubuntu 22.04, kernel headers for `6.8.0-138-generic` and GCC 12. The following steps prepare a module in a disposable source copy.
-
-```bash
-git rev-parse HEAD
-git -C "$KL1_SOURCE_COPY" apply --check -p1 "$PWD"/patch/*.diff
-./scripts/apply.sh "$KL1_SOURCE_COPY"
-./scripts/build.sh "$KL1_SOURCE_COPY"
-find "$KL1_SOURCE_COPY" -name kunlun.ko -exec sha256sum {} \;
-modinfo "$KL1_MODULE"
-```
-
-Record the patch worktree SHA, input source hashes, compiler and headers. The November install exercise rebuilt a working module with an environment different from the earlier performance build. Compare fingerprints and behavior independently.
+The archived build used Ubuntu 22.04 x86-64, kernel headers for `6.8.0-138-generic` and GCC 12. Record the patch revision (`git rev-parse HEAD`), input hashes, compiler, headers and final module hash. The November installation exercise used a different build environment from the earlier performance test. Compare module identities and behavior separately.
 
 ## Device reproduction
 
-Use a maintenance window with an independent recovery path. Verify that both XRE ordinals belong to one physical KL1 card, that the driver and XRE match, and that device sessions are idle. The default remains `kl1_p2p_direct=0`. The [README](README.md) documents installation and rollback.
+Use a maintenance window with an independent recovery path. Verify that both XRE ordinals belong to one physical KL1 card, that the driver and XRE match, and that device sessions are idle. The default remains `kl1_p2p_direct=0`. Record the initial switch value and module identity for [restoration](docs/install.md#4-restore-the-original-module).
 
 1. Allocate separate source and destination buffers in their owning PDs. Add guard regions and use different deterministic payloads in the two directions.
-2. Compare default staging and opt-in direct. Test at least 4 KiB, 64 KiB and 8 MiB, then repeat the sizes relevant to your workload. Time the same synchronous API boundary in each mode.
-3. Match the exact driver path to each copy through the direction, size and completion log. Check the whole destination and both buffers' guards. Test the unchanged staging path with a valid request that misses the direct length gate.
+2. Compare default staging and opt-in direct. In the reserved window, set `/sys/module/kunlun/parameters/kl1_p2p_direct` to `0` for staging and `1` for the direct attempt. Read back each setting before measuring. Test at least 4 KiB, 64 KiB and 8 MiB, then repeat the sizes relevant to your workload. Time the same synchronous API boundary in each mode.
+3. Match the exact driver path to each copy through the direction, size and completion log. For v0.1.1, look for `P2P direct ok` on success and `fallback staging` after a failed direct attempt. Check the whole destination and both buffers' guards. Test the unchanged staging path with a valid request that misses the direct length gate.
 4. Record transfer count, return status, latency and wall-clock denominator. Restore the original switch and confirm the queues, buffers and driver session retire. A timeout does not prove the DMA was cancelled.
 
 This patch targets same-card PD-to-PD copies. The direct branch requires a positive multiple of 4 KiB and a qualifying mapping, then the SSE helper applies its address constraints. The existing implementation can fall back to staging. Qualification and completion behavior need separate checks for any new topology.
