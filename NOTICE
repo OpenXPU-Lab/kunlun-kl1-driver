@@ -3,6 +3,7 @@ kunlun-kl1-driver NOTICE
 
 Our parts (patch/, scripts/, documentation): MIT License, Copyright (c) 2026
 OpenXPU-Lab contributors (see LICENSE).
+Files with an Apache-2.0 SPDX identifier use that license. See LICENSES/Apache-2.0.txt.
 
 Vendor driver:
 - The patches target the vendor Kunlun K200 driver source (kunlun 4.33.0). The vendor

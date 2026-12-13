@@ -17,6 +17,8 @@ The input is a compatible **KL1 4.33.0-derived driver tree** with the S-series s
 
 ## Build, use and reproduce
 
+The [bounded Direct SSE experiment](SSE14.md) provides an optional, source-pinned implementation, an offline CPU check, and a separate Direct-only crossover dataset. The base build and install commands below continue to use the three released patches.
+
 In a clean copy of the authorized base source, run the patch check and module build.
 
 ```bash
@@ -33,7 +35,7 @@ For an authorized maintenance window, check device sessions and retain a recover
 
 ## Licensing
 
-Project patches, scripts and docs carry the [MIT License](LICENSE). [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) identify the file-level terms for patch context. Obtain the compatible driver base and SDK separately.
+The project uses the [MIT License](LICENSE) except for files explicitly marked [Apache-2.0](LICENSES/Apache-2.0.txt). [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) identify the file-level terms for patch context. Obtain the compatible driver base and SDK separately.
 
 ## 中文
 
@@ -42,4 +44,5 @@ Project patches, scripts and docs carry the [MIT License](LICENSE). [NOTICE](NOT
 - **已发布路径**为同一物理卡内两 PD 的可选 SSE-DMA。默认使用 staging。直连要求长度为 4 KiB 的正整数倍，还须通过地址和映射检查。跨卡及其他代际尚无本发布验证。
 - **安装与复现**使用合法取得的 4.33.0 派生驱动基线、对应内核 headers 和 GCC。先在隔离副本执行上面的只构建流程。安装、启停、回退和全量数据核对见 [复现说明](REPRODUCE.md)。
 - **实测口径**为上表的 8 MiB 同卡双方向数据。近期板内互连与 L3 实验在 [K2RT 研究状态](https://github.com/OpenXPU-Lab/.github/blob/main/research/k2rt-status.md) 单独登记。
-- **许可**见 [MIT](LICENSE)、[NOTICE](NOTICE) 与 [第三方声明](THIRD_PARTY_NOTICES.md)。
+- **许可**默认 [MIT](LICENSE)，部分文件显式标注 [Apache-2.0](LICENSES/Apache-2.0.txt)。另见 [NOTICE](NOTICE) 与 [第三方声明](THIRD_PARTY_NOTICES.md)。
+- **短轮询实验**提供独立的增量生成器、CPU 并发和故障测试、脱敏真机对照及回放脚本。见 [SSE14 实验](SSE14.md)。
